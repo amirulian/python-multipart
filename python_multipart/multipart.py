@@ -202,10 +202,20 @@ def _parseparam(s: str) -> list[str]:
         end = s.find(";", start)
         ind, diff = start, 0
         while end > 0:
-            diff += s.count('"', ind, end) - s.count('\\"', ind, end)
+            if s.find('\\"', ind, end) == -1:
+                diff += s.count('"', ind, end)
+            else:
+                q = s.find('"', ind, end)
+                while q != -1:
+                    bs = q - 1
+                    while bs >= ind and s[bs] == "\\":
+                        bs -= 1
+                    if (q - 1 - bs) % 2 == 0:
+                        diff += 1
+                    q = s.find('"', q + 1, end)
             if diff % 2 == 0:
                 break
-            end, ind = ind, s.find(";", end + 1)
+            ind, end = end, s.find(";", end + 1)
         if end < 0:
             end = len(s)
         i = s.find("=", start, end)

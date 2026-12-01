@@ -363,6 +363,16 @@ class TestParseOptionsHeader(unittest.TestCase):
 
         self.assertEqual(p, {b"q": b"a\\b"})
 
+    def test_trailing_escaped_backslash_does_not_swallow_next_param(self) -> None:
+        _, p = parse_options_header(b'form-data; name="user\\\\"; filename="doc.txt"')
+
+        self.assertEqual(p, {b"name": b"user\\", b"filename": b"doc.txt"})
+
+    def test_escaped_backslash_before_escaped_quote_and_semicolon(self) -> None:
+        _, p = parse_options_header(b'form-data; name="a\\\\\\";b"; filename="doc.txt"')
+
+        self.assertEqual(p, {b"name": b'a\\";b', b"filename": b"doc.txt"})
+
 
 class TestBaseParser(unittest.TestCase):
     def setUp(self) -> None:
